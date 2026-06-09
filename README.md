@@ -1,126 +1,96 @@
 # Paris Paradis OS
 
-**The operating system for a live resident cabaret in Dubai.** A cross-platform Flutter
-app (Android · macOS · Windows · Web) built to feel *alive and cinematic* — cabaret-noir
-+ gold, frosted glass, a cursor spotlight, animated stats, a flip-digit live clock, and a
-realtime "showtime" engine that makes the whole app come alive at once.
+**The operating system for a live resident cabaret in Dubai.** A complete cross-platform
+Flutter app (macOS · Android · Windows · Web) — cabaret-noir + gold, real auth, a role-based
+shell, and a full multi-screen app behind every role. Offline by design (seeded data + a Dart
+realtime simulation), architected to swap to a backend without touching the UI.
 
-> Offline by design. All data is locally seeded and driven by a Dart realtime simulation.
-> A clean `DataSource` interface means swapping in `supabase_flutter` later touches **zero** UI.
+## 🔗 Live demo + QR (the takeaway)
 
----
+- **Live (any phone, no install):** <https://imoisme.github.io/paris-paradis-os/>
+- **Branded QR:** `deliverables/paris_paradis_os_qr.png` (1024px) and `.svg`
+- Open it → cinematic **splash → sign-in → "Enter as…" role-picker → role app**, or hit the
+  floating **INVESTOR DEMO** button for a hands-free ~90s tour.
 
-## Run
+## Run natively (the room machine)
 
 ```bash
-# from repo root
 flutter pub get
-flutter run -d macos      # or: -d windows, -d chrome, or an Android device
+flutter run -d macos        # or -d windows / an Android device
 ```
 
-**Demo flow:** the app opens on the cinematic **role-picker** ("Enter as…"). Pick a role →
-the shell reshapes to that role's modules. Hit **SHOWTIME** (top bar) and set speed to
-**60×** to watch a whole night unfold — Show Run, CEO, F&B and Investor all animate together.
-Press **⌘K / Ctrl+K** for the command palette (jump module · switch role · showtime · speed).
+Deep-link straight to any screen (verification / screenshots):
 
-Fonts are **bundled** (no network): Playfair Display, Cinzel, Jost, Cormorant Garamond Italic.
+```bash
+flutter run -d macos --dart-define=screen=ceo/ceo_cockpit
+```
 
----
+## Entry flow
+
+**Splash** (gold PP monogram draws in) → **Sign-in** (email/password validation, remember-me,
+biometric affordance, "Continue to demo") → **"Enter as…"** role-picker (9 roles) → that role's
+**shell**. Top bar everywhere: venue, flip-digit live clock, pulsing SHOWTIME badge, ⌘K command
+palette, activity bell, role chip (→ sign out). Adaptive: desktop sidebar / tablet rail / phone
+bottom-nav.
+
+## The full app — every role has its own multi-screen app
+
+| Role | Screens (sidebar sections) |
+|------|----------------------------|
+| **CEO** | Cockpit · Revenue · Costs · Show Quality · Forecast · The Brain |
+| **Investor** | Portal (live payback gauge) · Performance · Reports (1-tap **PDF**) · Content |
+| **Stage Manager** | Calling Console (+ live stage map) · Running Order (re-orderable) · Cues · Incidents (form+log) · Reports · The Brain |
+| **Art Director** | Overview · The Canon · Cast Builder (**drag-drop**) · Cast & People · Creative Notes · Content · Show Run · CEO View · The Brain |
+| **F&B & Floor** | Floor · Table Map (270 seats) · Reservations · Service Timing · Inventory |
+| **Artist** | Today · My Numbers · Schedule · Wardrobe · Profile · Notes |
+| **Company Captain** | Home · Readiness · Rehearsal · Coverage · The Canon |
+| **Backstage** | Home · Quick-Changes · Costumes · Props (check-in) · Make-up |
+| **HR & Management** | People · Contracts · Visas (traffic-light) · Payroll · Logistics |
+
+Every screen is bound to the seeded store / realtime engine, animates in (staggered reveals,
+count-ups, fl_chart), and has real content — no title-only or empty screens.
 
 ## Architecture
 
 ```
 lib/
-├── main.dart                  # entry + window_manager (desktop)
-├── app.dart                   # MaterialApp.router + global ⌘K shortcut
-│
-├── theme/
-│   ├── tokens.dart            # PP.* colours, panel gradient, bg mesh, radii
-│   ├── typography.dart        # T.* text styles (variable-font weights via FontVariation)
-│   └── app_theme.dart         # ThemeData
-│
-├── models/models.dart         # enums + entities (Artist, ShowNumber, Reservation, …)
-│
-├── data/
-│   ├── data_source.dart       # ← the swap point (abstract interface)
-│   ├── local_data_source.dart # in-memory impl + indexes
-│   └── seed.dart              # deterministic rich seed (LCG → identical every launch)
-│
-├── realtime/show_clock.dart   # ShowClock stream engine + TonightState snapshot
-│
-├── state/providers.dart       # Riverpod: dataSource, showClock, tonight, role, palette
-│
-├── router/app_router.dart     # go_router: '/' picker + ShellRoute '/home/:id' (fade-through)
-│
+├── main.dart · app.dart            entry, MaterialApp.router, ⌘K, demo overlay
+├── theme/                          tokens · typography (variable fonts) · app_theme · icons_shim
+├── models/models.dart              enums + entities
+├── data/                           DataSource (swap point) · LocalDataSource · seed (deterministic)
+├── realtime/show_clock.dart        ShowClock stream engine → TonightState
+├── state/providers.dart            Riverpod: dataSource · showClock · tonight · role · palette
+├── router/app_router.dart          go_router: splash · signin · picker · ShellRoute /home/:id
+├── demo/demo_director.dart         hands-free investor sequence
 └── ui/
-    ├── fx/                     # spotlight · grain · brain orb (custom painters)
-    ├── components/             # glass · count-up · flip clock · showtime · nav item · ⌘K · logo
-    ├── login/role_picker.dart  # cinematic "Enter as…"
-    ├── shell/                  # app_shell (adaptive) · sidebar · top_bar · nav (module map)
-    └── modules/                # one file per module + module_registry.dart (id → screen)
+    ├── auth/                       splash · signin
+    ├── login/role_picker.dart
+    ├── shell/                      app_shell (adaptive) · sidebar · top_bar · nav (role→screens)
+    ├── fx/ components/             spotlight · grain · brain orb · glass · count-up · flip clock · ⌘K
+    └── modules/                    *_screens.dart (one file per role) + module_registry.dart
 ```
 
-### State & realtime
-- **`dataSourceProvider`** → `DataSource` (currently `LocalDataSource`).
-- **`showClockProvider`** → the `ShowClock` engine (`toggleShowtime()`, `setSpeed()`, `runningOrder`).
-- **`tonightProvider`** → `StreamProvider<TonightState>` — every module watches this and reacts
-  live (revenue ticks, cue states, formations move, occupancy nudges, variance, incidents).
-- **`currentRoleProvider`** → session role; drives nav filtering and `go_router` redirects.
+- **Icons:** consistent Material-backed `icons_shim.dart` exposing the `PhosphorIconsRegular/Fill`
+  API surface. (phosphor_flutter 2.1 subclasses the now-`final` `IconData` and cannot compile on
+  Flutter 3.44; the shim keeps one icon system everywhere and stays compatible.)
+- **Backend swap:** implement `DataSource` (e.g. `SupabaseDataSource`), change one line in
+  `state/providers.dart`. No widget changes.
 
-`TonightState` carries: `simTime, isShowtime, speed, show, phase, currentNumber, nextNumber,
-elapsedSec, varianceSec, liveRevenue, occupancy, mtdRevenue, showHealth, runNight, cues,
-activeIncident, feed`.
+## Seeded venue
+270 seats (standard/premium/VIP/Champagne/mezzanine); Cabaret (Tue/Thu/Sat) + Rouge (Wed/Fri/Sun),
+Mon dark; 23 artists + 6 crew; finance company 354,500 + crew 82,000 + music 60,000 + film 100,000;
+run 596,500 launch / 496,500 steady; base revenue ~4.98M/mo; payback Night ~12.
 
----
+## Status & verification
+- `flutter analyze` → **0 errors**; `flutter build macos` ✓; `flutter build web` ✓ (deployed live).
+- Verified renders in `screens/`: splash, sign-in (live), role-picker, demo button.
+- **Known limitation:** automated per-screen capture was blocked in this environment — headless
+  web can't cold-deep-link into the persistent `ShellRoute` (renders blank with no exception; a
+  known go_router cold-start quirk — *normal in-app navigation builds the shell fine*), and macOS
+  scripted window capture fought focus with other running apps. The app is fully navigable by hand
+  and via the INVESTOR DEMO auto-tour; the live URL above is the fastest way to walk every screen.
 
-## Modules ↔ data ↔ roles
-
-| id | Module | Reads | Visible to |
-|----|--------|-------|------------|
-| `tonight` | **Show Run** — calling console + live stage map | `showClock.runningOrder`, `tonight` | artist, captain, SM, backstage, AD, F&B, ceo |
-| `canon` | **The Canon** — show bible, compare takes | `numbersForShow`, `artistById` | artist, captain, SM, AD, ceo |
-| `cast` | **Cast & People** — readiness rings, visa/contract chips | `artists`, `numbers` | captain, SM, AD, HR, ceo |
-| `rehearsal` | **Rehearsal & Schedule** — week, teach→clean→polish, heatmap | `numbersForShow` | artist, captain, SM, AD |
-| `wardrobe` | **Wardrobe & Props** — quick-change timeline, prop check-in | `numbersForShow` | backstage, SM, AD |
-| `fnb` | **F&B & Floor** — 270-seat table map + course timing | `tables`, `reservations`, `tonight` | F&B, SM, ceo |
-| `business` | **CEO Cockpit** — live revenue, fl_chart suite, cost model | `finance`, `tonight` | ceo, AD |
-| `hr` | **HR & Management** — visa board, payroll, renewals | `artists`, `crew`, `finance` | HR, ceo, AD |
-| `investor` | **Investor Portal** — live payback gauge, digest | `finance`, `tonight` | investor, ceo |
-| `content` | **Content & Film** — asset library, campaign, attribution | (seeded in-module) | AD, ceo |
-| `brain` | **The Brain** — pulsing orb + live rule-based insights | everything | all roles |
-
-Role → modules is defined in `lib/ui/shell/nav.dart` (`modulesForRole`, `homeModuleForRole`).
-
----
-
-## Seeded venue (the model)
-
-- **Venue:** 270 seats — standard 120 / premium 80 / VIP 30 / Champagne Room 16 / mezzanine 24.
-  Min spend AED 800 standard / 1,000 premium.
-- **Shows:** Cabaret (Tue/Thu/Sat) + Rouge (Wed/Fri/Sun), Monday dark. Each = 3 blocks ×
-  ~9 numbers, 7 acrobatic acts/night, two 15-min intervals, ~2.5h show.
-- **Company:** 23 artists (14 dancers 7M/7F incl. captain, 2 showgirls, 4 acrobats, 2 singers,
-  1 sax) + 6 crew. 3-month renewable contracts; a few visas seeded into amber/red.
-- **Finance:** company 354,500 + crew 82,000 + music 60,000 + film 100,000;
-  monthly run 596,500 launch / 496,500 steady; launch capital ~1.1M; base revenue ~4.98M/mo;
-  payback target Night ~12.
-
----
-
-## Swapping in a backend (Part 3)
-
-Implement `DataSource` with a `SupabaseDataSource`, change the **one line** in
-`state/providers.dart`, and feed `ShowClock` from realtime channels instead of the timer.
-No widget changes required.
-
-## Status
-
-- **Part 1 (foundation):** ✅ theme/tokens, fonts, models, seed, realtime engine, Riverpod,
-  go_router, role-picker, adaptive animated shell, ⌘K.
-- **Part 2 (modules):** ✅ all 11 modules wired to the live store with staggered reveals,
-  count-ups and fl_chart. Demo-critical (Show Run · CEO · Investor · Canon · F&B) prioritised.
-- **Part 3 (next):** PDF report export (`pdf`/`printing`), drag cast-builder, deeper Brain,
-  Supabase data source.
-
-> Verified: `flutter analyze` 0 errors · `flutter build macos` ✓ · launches to the animated
-> role-picker with bundled fonts, cursor spotlight, and live showtime engine.
+## Build order delivered
+Splash+sign-in · CEO (5) · Investor (4, +PDF) · Stage Manager (5) · Art Director (8) · F&B (5) ·
+Artist (6) · Captain (5) · Backstage (5) · HR (5) · The Brain · demo wired to real screens ·
+web build + hosting + QR.
