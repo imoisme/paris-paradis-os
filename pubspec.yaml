@@ -31,7 +31,6 @@ dependencies:
   # Utilities
   intl: any
   collection: ^1.18.0
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

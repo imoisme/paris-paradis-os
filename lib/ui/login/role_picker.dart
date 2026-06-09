@@ -74,7 +74,7 @@ class RolePicker extends ConsumerWidget {
                       for (var i = 0; i < Role.values.length; i++)
                         _RoleCard(role: Role.values[i], index: i, onPick: () {
                           ref.read(currentRoleProvider.notifier).state = Role.values[i];
-                          context.go('/home/${homeModuleForRole(Role.values[i])}');
+                          context.go('/home/${homeScreenForRole(Role.values[i])}');
                         }),
                     ],
                   ),

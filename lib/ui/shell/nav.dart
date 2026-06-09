@@ -1,101 +1,108 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:paris_paradis_os/theme/icons_shim.dart';
 import '../../models/models.dart';
 
-class ModuleDef {
+/// One sidebar entry = one fully-built screen.
+class AppScreen {
   final String id;
-  final String label; // Cinzel caps nav label
-  final String title; // full screen title
+  final String label;
   final IconData icon;
   final IconData iconActive;
-  final Set<Role> roles;
-  const ModuleDef({
-    required this.id,
-    required this.label,
-    required this.title,
-    required this.icon,
-    required this.iconActive,
-    required this.roles,
-  });
+  const AppScreen(this.id, this.label, this.icon, this.iconActive);
 }
 
-const allRoles = {
-  Role.artist, Role.captain, Role.stageManager, Role.backstage,
-  Role.artDirector, Role.managementHr, Role.fnb, Role.ceo, Role.investor,
+
+// Helper to pair a regular + fill icon.
+AppScreen _s(String id, String label, IconData reg, IconData fill) =>
+    AppScreen(id, label, reg, fill);
+
+/// Every screen in the app, by id (single source of truth for labels/icons).
+final Map<String, AppScreen> kScreens = {
+  // CEO
+  'ceo_cockpit': _s('ceo_cockpit', 'Cockpit', PhosphorIconsRegular.gauge, PhosphorIconsFill.gauge),
+  'ceo_revenue': _s('ceo_revenue', 'Revenue', PhosphorIconsRegular.chartLineUp, PhosphorIconsFill.chartLineUp),
+  'ceo_costs': _s('ceo_costs', 'Costs', PhosphorIconsRegular.receipt, PhosphorIconsFill.receipt),
+  'ceo_quality': _s('ceo_quality', 'Show Quality', PhosphorIconsRegular.heartbeat, PhosphorIconsFill.heartbeat),
+  'ceo_forecast': _s('ceo_forecast', 'Forecast', PhosphorIconsRegular.trendUp, PhosphorIconsFill.trendUp),
+  // Investor
+  'inv_portal': _s('inv_portal', 'Portal', PhosphorIconsRegular.bank, PhosphorIconsFill.bank),
+  'inv_performance': _s('inv_performance', 'Performance', PhosphorIconsRegular.presentationChart, PhosphorIconsFill.presentationChart),
+  'inv_reports': _s('inv_reports', 'Reports', PhosphorIconsRegular.clipboardText, PhosphorIconsFill.clipboardText),
+  'inv_content': _s('inv_content', 'Content', PhosphorIconsRegular.filmSlate, PhosphorIconsFill.filmSlate),
+  // Stage Manager
+  'sm_console': _s('sm_console', 'Calling Console', PhosphorIconsRegular.microphoneStage, PhosphorIconsFill.microphoneStage),
+  'sm_order': _s('sm_order', 'Running Order', PhosphorIconsRegular.listNumbers, PhosphorIconsFill.listNumbers),
+  'sm_cues': _s('sm_cues', 'Cues', PhosphorIconsRegular.slidersHorizontal, PhosphorIconsFill.slidersHorizontal),
+  'sm_incidents': _s('sm_incidents', 'Incidents', PhosphorIconsRegular.warning, PhosphorIconsFill.warning),
+  'sm_reports': _s('sm_reports', 'Reports', PhosphorIconsRegular.clipboardText, PhosphorIconsFill.clipboardText),
+  // Art Director
+  'ad_overview': _s('ad_overview', 'Overview', PhosphorIconsRegular.squaresFour, PhosphorIconsFill.squaresFour),
+  'ad_canon': _s('ad_canon', 'The Canon', PhosphorIconsRegular.scroll, PhosphorIconsFill.scroll),
+  'ad_castbuilder': _s('ad_castbuilder', 'Cast Builder', PhosphorIconsRegular.usersFour, PhosphorIconsFill.usersFour),
+  'ad_cast': _s('ad_cast', 'Cast & People', PhosphorIconsRegular.usersThree, PhosphorIconsFill.usersThree),
+  'ad_notes': _s('ad_notes', 'Creative Notes', PhosphorIconsRegular.notePencil, PhosphorIconsFill.notePencil),
+  'ad_content': _s('ad_content', 'Content', PhosphorIconsRegular.filmSlate, PhosphorIconsFill.filmSlate),
+  'ad_showrun': _s('ad_showrun', 'Show Run', PhosphorIconsRegular.microphoneStage, PhosphorIconsFill.microphoneStage),
+  'ad_cockpit': _s('ad_cockpit', 'CEO View', PhosphorIconsRegular.gauge, PhosphorIconsFill.gauge),
+  // F&B
+  'fnb_floor': _s('fnb_floor', 'Floor', PhosphorIconsRegular.chartBar, PhosphorIconsFill.chartBar),
+  'fnb_map': _s('fnb_map', 'Table Map', PhosphorIconsRegular.mapTrifold, PhosphorIconsFill.mapTrifold),
+  'fnb_reservations': _s('fnb_reservations', 'Reservations', PhosphorIconsRegular.calendarCheck, PhosphorIconsFill.calendarCheck),
+  'fnb_timing': _s('fnb_timing', 'Service Timing', PhosphorIconsRegular.timer, PhosphorIconsFill.timer),
+  'fnb_inventory': _s('fnb_inventory', 'Inventory', PhosphorIconsRegular.wine, PhosphorIconsFill.wine),
+  // Artist
+  'art_today': _s('art_today', 'Today', PhosphorIconsRegular.sun, PhosphorIconsFill.sun),
+  'art_numbers': _s('art_numbers', 'My Numbers', PhosphorIconsRegular.musicNotes, PhosphorIconsFill.musicNotes),
+  'art_schedule': _s('art_schedule', 'Schedule', PhosphorIconsRegular.calendarBlank, PhosphorIconsFill.calendarBlank),
+  'art_wardrobe': _s('art_wardrobe', 'Wardrobe', PhosphorIconsRegular.tShirt, PhosphorIconsFill.tShirt),
+  'art_profile': _s('art_profile', 'Profile', PhosphorIconsRegular.identificationCard, PhosphorIconsFill.identificationCard),
+  'art_notes': _s('art_notes', 'Notes', PhosphorIconsRegular.note, PhosphorIconsFill.note),
+  // Captain
+  'cap_home': _s('cap_home', 'Home', PhosphorIconsRegular.house, PhosphorIconsFill.house),
+  'cap_readiness': _s('cap_readiness', 'Readiness', PhosphorIconsRegular.target, PhosphorIconsFill.target),
+  'cap_rehearsal': _s('cap_rehearsal', 'Rehearsal', PhosphorIconsRegular.calendarCheck, PhosphorIconsFill.calendarCheck),
+  'cap_coverage': _s('cap_coverage', 'Coverage', PhosphorIconsRegular.intersect, PhosphorIconsFill.intersect),
+  'cap_canon': _s('cap_canon', 'The Canon', PhosphorIconsRegular.scroll, PhosphorIconsFill.scroll),
+  // Backstage
+  'bs_home': _s('bs_home', 'Home', PhosphorIconsRegular.house, PhosphorIconsFill.house),
+  'bs_quickchanges': _s('bs_quickchanges', 'Quick-Changes', PhosphorIconsRegular.timer, PhosphorIconsFill.timer),
+  'bs_costumes': _s('bs_costumes', 'Costumes', PhosphorIconsRegular.tShirt, PhosphorIconsFill.tShirt),
+  'bs_props': _s('bs_props', 'Props', PhosphorIconsRegular.package, PhosphorIconsFill.package),
+  'bs_makeup': _s('bs_makeup', 'Make-up', PhosphorIconsRegular.paintBrush, PhosphorIconsFill.paintBrush),
+  // HR
+  'hr_people': _s('hr_people', 'People', PhosphorIconsRegular.usersThree, PhosphorIconsFill.usersThree),
+  'hr_contracts': _s('hr_contracts', 'Contracts', PhosphorIconsRegular.clipboardText, PhosphorIconsFill.clipboardText),
+  'hr_visas': _s('hr_visas', 'Visas', PhosphorIconsRegular.identificationCard, PhosphorIconsFill.identificationCard),
+  'hr_payroll': _s('hr_payroll', 'Payroll', PhosphorIconsRegular.coins, PhosphorIconsFill.coins),
+  'hr_logistics': _s('hr_logistics', 'Logistics', PhosphorIconsRegular.airplaneTilt, PhosphorIconsFill.airplaneTilt),
+  // Global
+  'brain': _s('brain', 'The Brain', PhosphorIconsRegular.brain, PhosphorIconsFill.brain),
 };
 
-const kModules = <ModuleDef>[
-  ModuleDef(
-    id: 'tonight', label: 'Tonight', title: 'Tonight · Show Run',
-    icon: Icons.theaters_outlined, iconActive: Icons.theaters_rounded,
-    roles: {Role.artist, Role.captain, Role.stageManager, Role.backstage, Role.artDirector, Role.fnb, Role.ceo},
-  ),
-  ModuleDef(
-    id: 'canon', label: 'The Canon', title: 'The Canon · Show Bible',
-    icon: Icons.auto_stories_outlined, iconActive: Icons.auto_stories_rounded,
-    roles: {Role.artist, Role.captain, Role.stageManager, Role.artDirector, Role.ceo},
-  ),
-  ModuleDef(
-    id: 'cast', label: 'Cast & People', title: 'Cast & People',
-    icon: Icons.groups_outlined, iconActive: Icons.groups_rounded,
-    roles: {Role.captain, Role.stageManager, Role.artDirector, Role.managementHr, Role.ceo},
-  ),
-  ModuleDef(
-    id: 'rehearsal', label: 'Rehearsal', title: 'Rehearsal & Schedule',
-    icon: Icons.event_note_outlined, iconActive: Icons.event_note_rounded,
-    roles: {Role.artist, Role.captain, Role.stageManager, Role.artDirector},
-  ),
-  ModuleDef(
-    id: 'wardrobe', label: 'Wardrobe', title: 'Wardrobe & Props',
-    icon: Icons.checkroom_outlined, iconActive: Icons.checkroom_rounded,
-    roles: {Role.backstage, Role.stageManager, Role.artDirector},
-  ),
-  ModuleDef(
-    id: 'fnb', label: 'F&B & Floor', title: 'F&B & Floor',
-    icon: Icons.wine_bar_outlined, iconActive: Icons.wine_bar_rounded,
-    roles: {Role.fnb, Role.stageManager, Role.ceo},
-  ),
-  ModuleDef(
-    id: 'business', label: 'Business', title: 'Business · CEO Cockpit',
-    icon: Icons.insights_outlined, iconActive: Icons.insights_rounded,
-    roles: {Role.ceo, Role.artDirector},
-  ),
-  ModuleDef(
-    id: 'hr', label: 'HR & Mgmt', title: 'HR & Management',
-    icon: Icons.badge_outlined, iconActive: Icons.badge_rounded,
-    roles: {Role.managementHr, Role.ceo, Role.artDirector},
-  ),
-  ModuleDef(
-    id: 'investor', label: 'Investor', title: 'Investor Portal',
-    icon: Icons.account_balance_outlined, iconActive: Icons.account_balance_rounded,
-    roles: {Role.investor, Role.ceo},
-  ),
-  ModuleDef(
-    id: 'content', label: 'Content & Film', title: 'Content & Film',
-    icon: Icons.movie_outlined, iconActive: Icons.movie_rounded,
-    roles: {Role.artDirector, Role.ceo},
-  ),
-  ModuleDef(
-    id: 'brain', label: 'The Brain', title: 'The Brain · AI',
-    icon: Icons.blur_on_outlined, iconActive: Icons.blur_on_rounded,
-    roles: allRoles,
-  ),
-];
+/// Per-role sidebar — ordered sections. Only these show for the role.
+final Map<Role, List<String>> kRoleScreens = {
+  Role.ceo: ['ceo_cockpit', 'ceo_revenue', 'ceo_costs', 'ceo_quality', 'ceo_forecast', 'brain'],
+  Role.investor: ['inv_portal', 'inv_performance', 'inv_reports', 'inv_content'],
+  Role.stageManager: ['sm_console', 'sm_order', 'sm_cues', 'sm_incidents', 'sm_reports', 'brain'],
+  Role.artDirector: ['ad_overview', 'ad_canon', 'ad_castbuilder', 'ad_cast', 'ad_notes', 'ad_content', 'ad_showrun', 'ad_cockpit', 'brain'],
+  Role.fnb: ['fnb_floor', 'fnb_map', 'fnb_reservations', 'fnb_timing', 'fnb_inventory'],
+  Role.artist: ['art_today', 'art_numbers', 'art_schedule', 'art_wardrobe', 'art_profile', 'art_notes'],
+  Role.captain: ['cap_home', 'cap_readiness', 'cap_rehearsal', 'cap_coverage', 'cap_canon'],
+  Role.backstage: ['bs_home', 'bs_quickchanges', 'bs_costumes', 'bs_props', 'bs_makeup'],
+  Role.managementHr: ['hr_people', 'hr_contracts', 'hr_visas', 'hr_payroll', 'hr_logistics'],
+};
 
-List<ModuleDef> modulesForRole(Role role) =>
-    kModules.where((m) => m.roles.contains(role)).toList();
+List<AppScreen> screensForRole(Role role) =>
+    (kRoleScreens[role] ?? const []).map((id) => kScreens[id]!).toList();
 
-ModuleDef moduleById(String id) =>
-    kModules.firstWhere((m) => m.id == id, orElse: () => kModules.first);
+AppScreen screenById(String id) => kScreens[id] ?? kScreens['ceo_cockpit']!;
 
-/// The landing module per role.
-String homeModuleForRole(Role role) => switch (role) {
-      Role.ceo => 'business',
-      Role.investor => 'investor',
-      Role.fnb => 'fnb',
-      Role.backstage => 'wardrobe',
-      Role.managementHr => 'hr',
-      Role.artDirector => 'tonight',
-      Role.stageManager => 'tonight',
-      Role.captain => 'cast',
-      Role.artist => 'tonight',
-    };
+String homeScreenForRole(Role role) => (kRoleScreens[role] ?? const ['ceo_cockpit']).first;
+
+/// First role whose sidebar contains [id] — used for deep-link auto-assign.
+Role roleForScreen(String id) {
+  for (final e in kRoleScreens.entries) {
+    if (e.value.contains(id)) return e.key;
+  }
+  return Role.ceo;
+}

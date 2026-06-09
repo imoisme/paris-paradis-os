@@ -16,7 +16,7 @@ class Sidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final modules = modulesForRole(role);
+    final modules = screensForRole(role);
     return Container(
       width: rail ? 72 : 248,
       decoration: BoxDecoration(

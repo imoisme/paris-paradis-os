@@ -68,8 +68,8 @@ class _PaletteState extends ConsumerState<_Palette> {
   List<_Cmd> _commands() {
     final role = ref.read(currentRoleProvider) ?? Role.ceo;
     final cmds = <_Cmd>[];
-    for (final m in modulesForRole(role)) {
-      cmds.add(_Cmd(m.title, 'Module', m.icon, () {
+    for (final m in screensForRole(role)) {
+      cmds.add(_Cmd(m.label, 'Screen', m.icon, () {
         _close();
         context.go('/home/${m.id}');
       }));
@@ -89,7 +89,7 @@ class _PaletteState extends ConsumerState<_Palette> {
       cmds.add(_Cmd('Enter as ${r.label}', 'Switch role', Icons.switch_account_outlined, () {
         _close();
         ref.read(currentRoleProvider.notifier).state = r;
-        context.go('/home/${homeModuleForRole(r)}');
+        context.go('/home/${homeScreenForRole(r)}');
       }));
     }
     final q = _ctrl.text.toLowerCase();

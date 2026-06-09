@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'router/app_router.dart';
 import 'state/providers.dart';
 import 'theme/app_theme.dart';
+import 'ui/components/demo_overlay.dart';
 
 class ParisParadisApp extends ConsumerWidget {
   const ParisParadisApp({super.key});
@@ -26,7 +27,16 @@ class ParisParadisApp extends ConsumerWidget {
           const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () => _togglePalette(ref),
           const SingleActivator(LogicalKeyboardKey.keyK, control: true): () => _togglePalette(ref),
         },
-        child: Focus(autofocus: true, child: child ?? const SizedBox.shrink()),
+        child: Focus(
+          autofocus: true,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              child ?? const SizedBox.shrink(),
+              if (kBootRoute.isEmpty) const DemoOverlay(),
+            ],
+          ),
+        ),
       ),
     );
   }

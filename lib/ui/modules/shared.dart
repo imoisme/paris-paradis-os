@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../theme/tokens.dart';
 import '../../theme/typography.dart';
+import '../components/count_up.dart';
 import '../components/glass.dart';
 
 /// Standard animated module page: kicker + Playfair title + subtitle + body.
@@ -149,6 +150,153 @@ class MiniBar extends StatelessWidget {
           ),
         ]),
       );
+}
+
+/// Fixed-width KPI card with an animated value — the dashboard staple.
+class KpiCard extends StatelessWidget {
+  final String label;
+  final double value;
+  final String Function(double) format;
+  final Color color;
+  final String? sub;
+  final IconData? icon;
+  final double width;
+  const KpiCard({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.format,
+    this.color = PP.goldBright,
+    this.sub,
+    this.icon,
+    this.width = 196,
+  });
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: width,
+        child: GlassPanel(
+          corners: true,
+          child: StatTile(label: label, value: value, format: format, color: color, sub: sub, icon: icon),
+        ),
+      );
+}
+
+/// Plain stat card with a string value (non-animated, for labels like "Act II").
+class InfoCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  final String? sub;
+  final IconData? icon;
+  final double width;
+  const InfoCard({super.key, required this.label, required this.value, this.color = PP.goldBright, this.sub, this.icon, this.width = 196});
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: width,
+        child: GlassPanel(corners: true, child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            if (icon != null) ...[Icon(icon, size: 13, color: PP.muted), const SizedBox(width: 6)],
+            Expanded(child: Text(label.toUpperCase(), style: T.label)),
+          ]),
+          const SizedBox(height: 8),
+          Text(value, style: T.stat.copyWith(color: color, fontSize: 30)),
+          if (sub != null) ...[const SizedBox(height: 4), Text(sub!, style: T.bodyXs)],
+        ])),
+      );
+}
+
+/// Lightweight data table — headers + string rows, numeric columns right-aligned.
+class PanelTable extends StatelessWidget {
+  final List<String> headers;
+  final List<List<String>> rows;
+  final int numericFrom; // columns >= this index are right-aligned & gold
+  final int? highlightRow;
+  final List<int>? flex;
+  const PanelTable({
+    super.key,
+    required this.headers,
+    required this.rows,
+    this.numericFrom = 1,
+    this.highlightRow,
+    this.flex,
+  });
+
+  int _flex(int i) => (flex != null && i < flex!.length) ? flex![i] : (i == 0 ? 3 : 2);
+
+  @override
+  Widget build(BuildContext context) {
+    Widget cell(String t, int i, {bool head = false, bool hl = false}) {
+      final right = i >= numericFrom;
+      return Expanded(
+        flex: _flex(i),
+        child: Text(
+          t,
+          textAlign: right ? TextAlign.right : TextAlign.left,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: head
+              ? T.caps(10, c: PP.gold, w: 600, spacing: 0.12)
+              : right
+                  ? T.num(13, c: hl ? PP.goldBright : PP.gold)
+                  : T.body(13, c: hl ? PP.champagne : PP.ink),
+        ),
+      );
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(children: [for (var i = 0; i < headers.length; i++) cell(headers[i], i, head: true)]),
+      ),
+      Container(height: 1, color: PP.hairlineStrong),
+      for (var r = 0; r < rows.length; r++)
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            color: r == highlightRow ? PP.oxblood.withValues(alpha: .28) : null,
+            border: Border(bottom: BorderSide(color: PP.hairline)),
+          ),
+          child: Row(children: [for (var i = 0; i < rows[r].length; i++) cell(rows[r][i], i, hl: r == highlightRow)]),
+        ),
+    ]);
+  }
+}
+
+/// Two-column responsive row that stacks on narrow widths.
+class Cols extends StatelessWidget {
+  final List<Widget> children;
+  final List<int> flexes;
+  final double gap;
+  final double breakAt;
+  const Cols(this.children, {super.key, this.flexes = const [1, 1], this.gap = 12, this.breakAt = 900});
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        final wide = c.maxWidth > breakAt;
+        if (!wide) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (var i = 0; i < children.length; i++) ...[children[i], if (i < children.length - 1) SizedBox(height: gap)],
+          ]);
+        }
+        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (var i = 0; i < children.length; i++) ...[
+            Expanded(flex: i < flexes.length ? flexes[i] : 1, child: children[i]),
+            if (i < children.length - 1) SizedBox(width: gap),
+          ],
+        ]);
+      });
+}
+
+/// Legend dot + label.
+class Legend extends StatelessWidget {
+  final Color color;
+  final String text;
+  const Legend(this.color, this.text, {super.key});
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 9, height: 9, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+        const SizedBox(width: 6),
+        Text(text, style: T.bodyXs),
+      ]);
 }
 
 /// Section heading inside a module body.

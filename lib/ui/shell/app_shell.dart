@@ -73,7 +73,7 @@ class _PhoneNav extends StatelessWidget {
   const _PhoneNav({required this.role, required this.currentId, required this.onMore});
   @override
   Widget build(BuildContext context) {
-    final mods = modulesForRole(role).take(4).toList();
+    final mods = screensForRole(role).take(4).toList();
     return Container(
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: PP.hairline)),
