@@ -14,6 +14,15 @@ bool get _isDesktop =>
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  ErrorWidget.builder = (details) => Material(
+        color: const Color(0xFF1a0000),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text('ERR: ${details.exception}',
+              style: const TextStyle(color: Color(0xFFffaaaa), fontSize: 13)),
+        ),
+      );
+
   if (_isDesktop) {
     await windowManager.ensureInitialized();
     const opts = WindowOptions(

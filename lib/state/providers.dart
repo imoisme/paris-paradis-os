@@ -17,7 +17,9 @@ final String kBootRoute =
 /// Screenshot mode (web): allow direct /home/:id and auto-assign a role.
 const bool kShotMode = bool.fromEnvironment('shots');
 
-Role? _bootRole() => kBootRoute.isEmpty ? null : roleForScreen(kBootRoute);
+Role? _bootRole() => kBootRoute.isNotEmpty
+    ? roleForScreen(kBootRoute)
+    : (kShotMode ? Role.artDirector : null);
 
 /// Swap this single line for a SupabaseDataSource later.
 final dataSourceProvider = Provider<DataSource>((ref) => LocalDataSource());

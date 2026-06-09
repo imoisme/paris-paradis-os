@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../../theme/tokens.dart';
 import '../../theme/typography.dart';
@@ -27,35 +26,32 @@ class GlassPanel extends StatelessWidget {
     final a = accent ?? PP.gold;
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: PP.panelGradient,
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: PP.hairline),
-            boxShadow: glow
-                ? [BoxShadow(color: a.withValues(alpha: .12), blurRadius: 26, spreadRadius: -4)]
-                : null,
-          ),
-          child: Stack(
-            children: [
-              // hairline gold top accent
-              Positioned(
-                top: 0, left: 0, right: 0,
-                child: Container(
-                  height: 1.2,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [
-                      Colors.transparent, a.withValues(alpha: .6), Colors.transparent,
-                    ]),
-                  ),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: PP.panelGradient,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: PP.hairline),
+          boxShadow: glow
+              ? [BoxShadow(color: a.withValues(alpha: .12), blurRadius: 26, spreadRadius: -4)]
+              : null,
+        ),
+        child: Stack(
+          children: [
+            // hairline gold top accent
+            Positioned(
+              top: 0, left: 0, right: 0,
+              child: Container(
+                height: 1.2,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [
+                    Colors.transparent, a.withValues(alpha: .6), Colors.transparent,
+                  ]),
                 ),
               ),
-              if (corners) Positioned.fill(child: CustomPaint(painter: _CornerPainter(a))),
-              Padding(padding: padding, child: child),
-            ],
-          ),
+            ),
+            if (corners) Positioned.fill(child: CustomPaint(painter: _CornerPainter(a))),
+            Padding(padding: padding, child: child),
+          ],
         ),
       ),
     );

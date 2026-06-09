@@ -33,7 +33,7 @@ class ParisParadisApp extends ConsumerWidget {
             fit: StackFit.expand,
             children: [
               child ?? const SizedBox.shrink(),
-              if (kBootRoute.isEmpty) const DemoOverlay(),
+              if (kBootRoute.isEmpty && !kShotMode) const DemoOverlay(),
             ],
           ),
         ),
